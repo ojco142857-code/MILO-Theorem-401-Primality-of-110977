@@ -1,0 +1,30 @@
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB — LOGRO #06 (TEOREMA #401)
+=======================================================================
+Carpeta: F:\DEMOSTRACION\LOGROS_MATEMATICOS\06_Teorema_401_Primalidad_110977
+Fecha y hora (Honda, Tolima): 2026-12-09 12:49 (-05:00)
+Toolchain: Lean 4.36.0 (leanprover/lean4:v4.36.0) + Mathlib local (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+Ejecucion: estrictamente en serie (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+Comandos ejecutados:
+  1. lean -j 1 --root=/tmp/lean_logro401 -o /tmp/lean_logro401/Teorema401Primalidad110977.olean Teorema401Primalidad110977.lean
+     -> EXIT_CODE_1: 0 (0 errores, 0 warnings)
+  2. lean -j 1 --root=/tmp/lean_logro401 Teorema401Primalidad110977Verificado.lean
+     -> EXIT_CODE_2: 0 (0 errores, 0 warnings)
+
+Declaraciones certificadas (7/7 sobre axiomas estandar [propext, Classical.choice, Quot.sound]):
+  - MILO.Teorema401.prime_110977
+  - MILO.Teorema401.certificado_lucas_pratt_y_criba_110977
+  - MILO.Teorema401.descomposicion_gaussiana_y_anillo_cociente_110977
+  - MILO.Teorema401.reduccion_mod_110977
+  - MILO.Teorema401.necesidad_hipotesis_y_unidad_110977
+  - MILO.Teorema401.aplicacion_treinta_y_cuatro_clases_bloque4_110977
+  - MILO.Teorema401.teorema_401_maestro_primalidad_y_reduccion_110977
+
+Cero sorry, cero sorryAx, sin native_decide.
+Contraste exacto SymPy 1.14.0: 67 primos <= 333 con 67 divisiones euclideas exactas, certificado
+de Lucas-Pratt (g = 5, 110976 = 2^7 * 3 * 17^2), descomposicion 110977 = 96^2 + 319^2, raiz
+sqrt(-1) = 35833 mod 110977, 2^(-1) = 55489, norma unitaria y cuarto de periodo de h661_110977,
+y las 34 clases d_k = 816k + 2 con simetria k -> k + 17 (943.296 parejas del Bloque 4).
+Documentos PDF compilados en directorio temporal con MiKTeX (3 pasadas, 0 errores, 0 referencias indefinidas):
+  - Articulo_Cientifico_Teorema_401.pdf (4 paginas)
+  - Demostracion_Completa_Teorema_401.pdf (5 paginas)

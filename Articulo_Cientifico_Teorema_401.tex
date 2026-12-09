@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+
+\title{Certificación aritmética, estructura gaussiana y simetría de cuarto de período\\
+del módulo auxiliar $110977$ en el Nivel 3 del proyecto MILO\\[4pt]
+\large Teorema \#401 del Índice Maestro de MILO (\texttt{prime\_110977})}
+\author{Guillermo Antonio Rojas Avilés\\MILO, Honda, Tolima, Colombia\\\url{https://cuadradosmagicos3x3.com/}}
+\date{9 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el estudio del Nivel 3 ($N_3$) del proyecto MILO sobre cuadrados mágicos primitivos $3 \times 3$ formados por nueve cuadrados enteros estrictamente positivos ($+z^2 > 0$) y distintos con centro triprimo $E = p^{2a}q^{2b}r^{2c}$, el Bloque 4 del Código \#3 emplea el módulo auxiliar $110977$ para gobernar $943\,296$ de las $945\,421$ parejas $(d, m)$ del cierre ampliado sobre la progresión $d = 4080 t + 2$. El Teorema \#401 del Índice Maestro (\texttt{prime\_110977}) certifica formalmente que $110977$ es primo, dotando a $\mathbb{F}_{110977} = \mathbb{Z}/110977\mathbb{Z}$ de estructura de cuerpo. En este artículo presentamos dos pruebas aritméticas independientes de la primalidad de $110977$ (criba exhaustiva hasta $\lfloor\sqrt{110977}\rfloor = 333$ con los $67$ primos base y certificado de Lucas--Pratt con menor raíz primitiva $g = 5$ sobre la factorización suave $110976 = 2^7 \cdot 3 \cdot 17^2$), explicitamos la descomposición gaussiana $110977 = 96^2 + 319^2$, la raíz $\iota_0 = 35833$ de $-1$ y el isomorfismo CRT $\mathbb{F}_{110977}[X]/(X^2+1) \cong \mathbb{F}_{110977}\times\mathbb{F}_{110977}$, demostramos la reducción bilineal exacta junto con la necesidad de ambas hipótesis y la rigidez del círculo unitario, y probamos la aplicación uniforme a las $34$ clases alcanzables $d_k = 816 k + 2$ de $h_{661,110977} = (28045, 15108)$ junto con su simetría exacta de cuarto de período $k \mapsto k + 17$. Todo el desarrollo cuenta con verificación formal en Lean 4.36.0 + Mathlib sin \texttt{sorry} ni \texttt{native\_decide}.
+\end{abstract}
+
+\textbf{Palabras clave.} Cuadrados mágicos de cuadrados, centros triprimos ($N_3$), primalidad de $110977$, certificado de Lucas--Pratt, enteros gaussianos, reducción bilineal, verificación formal en Lean 4.
+
+\section{Introducción y alcance del resultado}
+El problema de determinar si existe una matriz mágica primitiva $3 \times 3$ cuyas nueve entradas son cuadrados enteros estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$) y distintos, con ocho sumas mágicas iguales (tres filas, tres columnas y dos diagonales), permanece abierto. Su marco moderno reúne la reformulación elíptica de Bremner \cite{bremner}, el análisis en enteros gaussianos y anillos finitos de Cain \cite{cain}, la existencia constructiva en órdenes $\ge 4$ probada por Rome y Yamagishi \cite{rome} y la geometría algebraica de la superficie asociada estudiada por Auel y Singer \cite{auel}.
+
+En el proyecto MILO quedaron previamente cerrados los centros primitivos con a lo sumo dos divisores primos distintos (Niveles $N_1$ y $N_2$), obligando a toda hipotética solución primitiva $9/9$ a tener centro $E = L^2$ con $\omega(L) \ge 3$ primos distintos congruentes con $1 \pmod 4$. En el Nivel 3 ($N_3$, centros triprimos $L = p^a q^b r^c$), sumar las cuatro líneas que contienen el centro implica $M = 3 E$, de modo que cada pareja opuesta cumple $x^2 + y^2 = 2 E$ con desplazamiento $D = (y^2 - x^2)/2 = \operatorname{Im}((A + i B)^2)$ tras escribir $x + i y = (1 + i)(A + i B)$ en $\mathbb{Z}[i]$. Dentro del Bloque 4 del Código \#3 \cite{bloque}, el módulo $s = 110977$ comprime la progresión infinita $d = 4080 t + 2$ en $34$ clases residuales y sostiene $943\,296$ parejas del cierre ampliado. Este artículo presenta la demostración completa y la certificación formal del \textbf{Teorema \#401} del Índice Maestro de MILO (\texttt{prime\_110977}):
+
+\medskip
+\textbf{Teorema (Teorema \#401 — \texttt{prime\_110977} y extensión estructural).}
+\emph{El entero natural $110977$ es primo. En consecuencia, $\mathbb{F}_{110977} = \mathbb{Z}/110977\mathbb{Z}$ es un cuerpo en el que $110977 = 96^2 + 319^2$ escinde con raíz explícita $\iota_0 = 35833$ de $-1$ e isomorfismo $\mathbb{F}_{110977}[X]/(X^2+1) \cong \mathbb{F}_{110977} \times \mathbb{F}_{110977}$, y la reducción bilineal exacta $(D = D' \lor D + D' = 0) \iff (u = 0 \lor v = 0)$ rige uniformemente sobre las $34$ clases alcanzables $d_k = 816 k + 2$ ($k \in \{0, \dots, 33\}$) de la fase $h_{661,110977} = (28045, 15108)$, acopladas por la simetría de cuarto de período $(U_{k+17}, V_{k+17}) = (-V_k, U_k)$.}
+\medskip
+
+\textbf{Delimitación honesta del alcance.} Este resultado certifica incondicionalmente la primalidad del módulo auxiliar $110977$, su estructura de cuerpo y anillo gaussiano cociente, la simetría de cuarto de período de $h_{661,110977}$ y la reducción bilineal exacta sobre las $34$ clases alcanzables del Bloque 4 del Código \#3 ($943\,296$ parejas). Constituye una pieza formal central del aparato modular de $N_3$, pero no cierra por sí sola el nivel triprimo $N_3$ ni resuelve el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$), los cuales permanecen abiertos.
+
+\section{Doble certificación de primalidad: criba exhaustiva y Lucas--Pratt}
+Demostramos \texttt{Nat.Prime 110977} por dos vías completamente independientes (desarrolladas en detalle con tablas íntegras en la demostración adjunta \cite{dem}):
+
+\begin{enumerate}
+  \item \textbf{Criba exhaustiva hasta $\lfloor\sqrt{110977}\rfloor = 333$.} Puesto que $333^2 = 110\,889 < 110\,977 < 111\,556 = 334^2$, todo compuesto igual a $110977$ tendría un divisor primo $p \le 333$. Como $\lfloor\sqrt{333}\rfloor = 18$, la criba de Eratóstenes en $[2, 333]$ queda exhaustivamente determinada por los siete primos $\{2, 3, 5, 7, 11, 13, 17\}$, aislando exactamente $67$ primos desde $2$ hasta $331$. Las $67$ divisiones euclídeas $110977 = p q + r$ arrojan restos $0 < r < p$ en todos los casos (desde $110977 = 2\cdot 55488 + 1$ hasta $110977 = 331\cdot 335 + 92$), descartando todo divisor propio.
+  \item \textbf{Certificado de Lucas--Pratt en $(\mathbb{Z}/110977\mathbb{Z})^\times$.} El antecesor de $110977$ posee una factorización extraordinariamente suave con solo tres primos distintos:
+  \[
+  110977 - 1 = 110976 = 2^7 \cdot 3 \cdot 17^2 = 4 \cdot 27744.
+  \]
+  Con la menor raíz primitiva $g = 5$, la exponenciación exacta módulo $110977$ entrega:
+  \[
+  5^{110976} \equiv 1,\quad 5^{55488} \equiv 110976 \equiv -1,\quad 5^{36992} \equiv 94390,\quad 5^{6528} \equiv 1789 \pmod{110977}.
+  \]
+  Al ser $5^{110976/q} \not\equiv 1 \pmod{110977}$ para los tres divisores primos $q \in \{2, 3, 17\}$, resulta $\operatorname{ord}_{110977}(5) = 110976$, lo que fuerza $\varphi(110977) = 110976$ y certifica nuevamente la primalidad de $110977$.
+\end{enumerate}
+
+\textbf{Acoplamiento aritmético con el Bloque 4.} El paso de la progresión de exponentes del Código \#3 es $4080 = 2^4 \cdot 3 \cdot 5 \cdot 17$, mientras que el semiperíodo proyectivo de $h_{661,110977}$ es $27744 = (110977 - 1)/4 = 2^5 \cdot 3 \cdot 17^2$. Al compartir el factor común $2^4 \cdot 3 \cdot 17 = 816$, se obtiene $\gcd(4080, 27744) = 816$, comprimiendo toda la progresión infinita $d = 4080 t + 2$ en exactamente $27744 / 816 = 34$ clases residuales ($34 \cdot 27744 = 943\,296$ parejas).
+
+\section{Descomposición gaussiana, isomorfismo CRT y reducción bilineal}
+Como $110977 = 4 \cdot 27744 + 1 \equiv 1 \pmod 4$, el teorema de Fermat--Euler garantiza su descomposición única en suma de dos cuadrados:
+\[
+110977 = 96^2 + 319^2 = 9216 + 101761 = (96 + 319 i)(96 - 319 i).
+\]
+En $\mathbb{F}_{110977}$ rigen las identidades exactas $2 \cdot 55489 = 110977 + 1$ ($2^{-1} = 55489$) y $35833^2 + 1 = 1\,284\,003\,890 = 11570 \cdot 110977$, por lo que $\iota_0 = 35833$ satisface $\iota_0^2 = -1$. Así, la aplicación
+\[
+\psi : \mathcal{G}_{110977} \longrightarrow \mathbb{F}_{110977} \times \mathbb{F}_{110977}, \qquad \psi(u, v) = (u + 35833 v,\; u - 35833 v),
+\]
+es un isomorfismo de anillos que respeta el producto gaussiano $(u, v) \odot (U, V) = (u U - v V,\; u V + v U)$ y factoriza la norma como $u^2 + v^2 = (u + 35833 v)(u - 35833 v)$.
+
+Para $z = (u, v)$ y $w = (U, V)$ en $\mathcal{G}_{110977}$, sean $D = v U + u V$ y $D' = v U - u V$. Puesto que $2 \ne 0$ y $\mathbb{F}_{110977}$ carece de divisores de cero, $D - D' = 2 u V$ y $D + D' = 2 v U$ implican:
+
+\medskip
+\textbf{Proposición (Reducción bilineal, necesidad y rigidez unitaria).} \emph{Si $U \ne 0$ y $V \ne 0$ en $\mathbb{F}_{110977}$, entonces}
+\[
+(D = D' \ \lor \ D + D' = 0) \quad \Longleftrightarrow \quad (u = 0 \ \lor \ v = 0).
+\]
+\emph{Ambas hipótesis $U \ne 0$ y $V \ne 0$ son estrictamente necesarias (contraejemplos $(u,v,U,V) = (1,1,1,0)$ y $(1,1,0,1)$), se cumplen las identidades de norma cruzada $D^2 + (uU - vV)^2 = (D')^2 + (uU + vV)^2 = (u^2+v^2)(U^2+V^2)$, y sobre el círculo unitario $u^2 + v^2 = 1$ la condición $u = 0 \lor v = 0$ selecciona exactamente los cuatro puntos triviales $(\pm 1, 0)$ y $(0, \pm 1)$.}
+\medskip
+
+\section{Aplicación a las $34$ clases del Bloque 4 y simetría $k \mapsto k + 17$}
+La fase base $h_{661,110977} = (28045, 15108)$ cumple exactamente $28045^2 + 15108^2 = 1\,014\,773\,689 = 9144 \cdot 110977 + 1 \equiv 1 \pmod{110977}$. Más aún, su cuarto de período y semiperíodo proyectivos en $\mathcal{G}_{110977}$ verifican
+\[
+h_{661,110977}^{13872} = (0, 1) = i, \qquad h_{661,110977}^{27744} = (110976, 0) = (-1, 0).
+\]
+Como $816 \cdot 17 = 13872$, las $34$ clases alcanzables $(U_k, V_k) = h_{661,110977}^{816 k + 2}$ ($k \in \{0, \dots, 33\}$) quedan emparejadas exactamente por la rotación de cuarto de período:
+\[
+(U_{k+17},\; V_{k+17}) = i \odot (U_k, V_k) = (-V_k,\; U_k) \qquad (0 \le k \le 16).
+\]
+Por ejemplo, para $k = 0$ se tiene $(U_0, V_0) = (56051, 98325)$ y para $k = 17$ resulta $(U_{17}, V_{17}) = (12652, 56051) = (-98325, 56051) \pmod{110977}$. La evaluación exacta de las $34$ clases (tabla completa en \cite{dem}) confirma $U_k \ne 0$, $V_k \ne 0$ y $U_k^2 + V_k^2 = 1$ en todas ellas, habilitando de manera uniforme la reducción bilineal sobre las $34 \cdot 27744 = 943\,296$ parejas del Bloque 4.
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+El paquete \path{06_Teorema_401_Primalidad_110977/} contiene el extracto puro del Teorema \#401 (\texttt{Teorema401\allowbreak Primalidad110977.lean}) y el objetivo Lake extendido (\texttt{Teorema401\allowbreak Primalidad110977\allowbreak Verificado.lean}), ambos compilados en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{EXIT\_CODE=0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide}, exclusivamente sobre los axiomas estándar \texttt{[propext, Classical.choice, Quot.sound]}):
+
+\begin{center}
+\scriptsize
+\begin{tabular}{@{}p{58mm}p{58mm}p{39mm}@{}}
+\hline
+\textbf{Declaración en Lean 4} & \textbf{Contenido certificado} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\texttt{prime\_110977} & Teorema \#401 puro: \texttt{Nat.Prime 110977} & \texttt{propext, choice, Quot.sound} \\
+\texttt{certificado\_lucas\_pratt\_y\_criba\_110977} & Motor 1: criba ($67$ primos) y Lucas--Pratt ($g=5$) & \texttt{propext, choice, Quot.sound} \\
+\texttt{descomposicion\_gaussiana\_y\_anillo\_}\\\texttt{cociente\_110977} & Motor 2: $96^2+319^2$, $\iota_0=35833$, CRT y $h_{661}^{13872}=i$ & \texttt{propext, choice, Quot.sound} \\
+\texttt{reduccion\_mod\_110977} & Motor 3a: equivalencia bilineal sobre $\mathbb{F}_{110977}$ & \texttt{propext, choice, Quot.sound} \\
+\texttt{necesidad\_hipotesis\_y\_unidad\_110977} & Motor 3b: normas cruzadas, contraejemplos y unidad & \texttt{propext, choice, Quot.sound} \\
+\texttt{aplicacion\_treinta\_y\_cuatro\_clases\_}\\\texttt{bloque4\_110977} & Motor 4: $34$ clases $d_k=816k+2$ y simetría $k\mapsto k+17$ & \texttt{propext, choice, Quot.sound} \\
+\texttt{teorema\_401\_maestro\_primalidad\_y\_}\\\texttt{reduccion\_110977} & Teorema Maestro unificado del Logro \#06 & \texttt{propext, choice, Quot.sound} \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner} A. Bremner, \emph{On squares of squares}, Acta Arithmetica 88 (1999), 289--297. \url{https://matwbn.icm.edu.pl/ksiazki/aa/aa88/aa8837.pdf}.
+\bibitem{cain} O. Cain, \emph{Gaussian Integers, Rings, Finite Fields, and the Magic Square of Squares}, arXiv:1908.03236 (2019). \url{https://arxiv.org/abs/1908.03236}.
+\bibitem{rome} N. Rome y S. Yamagishi, \emph{On the existence of magic squares of powers}, Research in Number Theory 11, 91 (2025). \url{https://doi.org/10.1007/s40993-025-00671-5}.
+\bibitem{auel} A. Auel y B. Singer, \emph{The algebraic geometry of 3-by-3 magic squares of squares}, arXiv:2609.09351 (2026). \url{https://arxiv.org/abs/2609.09351}.
+\bibitem{bloque} Sistema MILO. Índice Maestro de Teoremas, entrada \#401. Código \#3, Bloque 4, \path{FORMAL_N3/Codigo03_MILO4080_661_Bloque4_CierreAmpliado_945421.lean}, declaración \texttt{prime\_110977} (línea 59).
+\bibitem{dem} G. A. Rojas Avilés (Sistema MILO). \emph{Demostración completa del Teorema \#401 de MILO}. Documento adjunto del paquete \path{06_Teorema_401_Primalidad_110977}.
+\end{thebibliography}
+\end{document}

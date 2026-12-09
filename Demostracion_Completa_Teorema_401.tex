@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.8pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+
+\title{Demostración completa del Teorema \#401 de MILO:\\
+Primalidad de $110977$, doble certificación (criba y Lucas--Pratt),\\
+descomposición gaussiana y reducción bilineal sobre las $34$ clases del Bloque 4}
+\author{Guillermo Antonio Rojas Avilés\\MILO, Honda, Tolima, Colombia\\\url{https://cuadradosmagicos3x3.com/}}
+\date{9 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+El proyecto MILO investiga la existencia o imposibilidad de una matriz mágica primitiva $3 \times 3$ formada por nueve cuadrados enteros estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$) y distintos con ocho sumas mágicas iguales. Cerrados los centros primitivos con a lo sumo dos divisores primos distintos (Niveles $N_1$ y $N_2$), el Nivel 3 ($N_3$) analiza los centros triprimos $E = L^2 = p^{2a} q^{2b} r^{2c}$ ($p, q, r \equiv 1 \pmod 4$ primos distintos). En el Bloque 4 del Código \#3 de $N_3$, el módulo auxiliar $110977$ gobierna $34$ clases alcanzables de la progresión $d = 4080 t + 2$, cubriendo $34 \cdot 27744 = 943\,296$ parejas del cierre ampliado mediante la estructura de cuerpo $\mathbb{F}_{110977} = \mathbb{Z}/110977\mathbb{Z}$.
+
+\textbf{Enunciado completo (Teorema \#401 y extensión estructural de cuatro motores).}
+El Teorema \#401 del Índice Maestro de MILO (\texttt{prime\_110977}, línea 59 de \path{FORMAL_N3/Codigo03_MILO4080_661_Bloque4_CierreAmpliado_945421.lean}) establece que el entero natural $110977$ es primo. En este documento demostramos dicho enunciado por \emph{dos métodos aritméticos completamente independientes} (criba exhaustiva con las $67$ divisiones euclídeas hasta $\lfloor\sqrt{110977}\rfloor = 333$ y certificado de Lucas--Pratt con raíz primitiva $g = 5$) y derivamos paso a paso los cuatro motores estructurales asociados:
+\begin{enumerate}
+  \item Primalidad por criba exhaustiva hasta $333$ y por el Teorema de Lucas sobre $110976 = 2^7 \cdot 3 \cdot 17^2$ (Motor 1).
+  \item Construcción del cuerpo $\mathbb{F}_{110977}$, descomposición gaussiana $110977 = 96^2 + 319^2$, raíz explícita $\iota_0 = 35833$ de $-1$, $2^{-1} = 55489$, isomorfismo CRT $\mathbb{F}_{110977}[X]/(X^2+1) \cong \mathbb{F}_{110977}\times\mathbb{F}_{110977}$, norma unitaria de $h_{661,110977} = (28045, 15108)$, cuarto de período $(0, 1)$ y semiperíodo $(-1, 0)$ (Motor 2).
+  \item Reducción bilineal exacta $(D = D' \lor D + D' = 0) \iff (u = 0 \lor v = 0)$ bajo $U \ne 0 \land V \ne 0$, identidades de norma cruzada, necesidad formal de ambas hipótesis con contraejemplos explícitos y caracterización del círculo unitario $u^2 + v^2 = 1$ (Motor 3).
+  \item Evaluación exacta de las $34$ clases alcanzables $d_k = 816 k + 2$ ($k \in \{0, \dots, 33\}$), prueba de la simetría de cuarto de período $k \mapsto k + 17$ y aplicación uniforme a las $943\,296$ parejas del Bloque 4 (Motor 4).
+\end{enumerate}
+
+\textbf{Delimitación honesta del alcance.} Esta demostración certifica incondicionalmente la primalidad de $110977$, su estructura de cuerpo y anillo gaussiano cociente, y la reducción bilineal exacta sobre las $34$ clases del Bloque 4 del Código \#3. No cierra por sí sola el nivel triprimo $N_3$ ni resuelve el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$), los cuales permanecen abiertos.
+
+\section{Paso 1: Reducción a $[2, 333]$ y cobertura exhaustiva de la criba}
+Supóngase por contradicción que $110977$ fuera compuesto. Entonces existen enteros naturales $a, b$ con $110977 = a b$ y $1 < a \le b$, de donde $a^2 \le a b = 110977$. Puesto que
+\[
+333^2 = 110\,889 < 110\,977 < 111\,556 = 334^2,
+\]
+se deduce necesariamente $a \le 333$. Tomando el menor divisor $p > 1$ de $a$ (que existe por el principio del buen orden y ha de ser primo por minimalidad), resulta un primo $p$ que divide a $110977$ con $2 \le p \le 333$.
+
+\textbf{Cobertura completa de la criba en $[2, 333]$.}
+Todo entero compuesto $n \in [2, 333]$ admite un divisor primo $s \le \sqrt{n} \le \sqrt{333} < 19$, pues $19^2 = 361 > 333$. Los únicos primos estrictamente menores que $19$ son exactamente los siete primos $\{2, 3, 5, 7, 11, 13, 17\}$. En consecuencia, un entero $n \in [19, 333]$ es primo si y solo si no es divisible por ninguno de $\{2, 3, 5, 7, 11, 13, 17\}$. Al filtrar sus múltiplos en $[2, 333]$ sobreviven exactamente los \textbf{$67$ primos} listados en el Paso 2.
+
+\section{Paso 2: Comprobación completa de las $67$ divisiones euclídeas}
+Para cada uno de los $67$ primos $p \le 333$ exhibimos la división euclídea única $110977 = p q + r$ con $0 < r < p$ (verificada en SymPy 1.14.0 y en el Motor 1 de Lean 4):
+
+\begin{center}
+\scriptsize
+\begin{tabular}{rrr@{\hspace{5mm}}rrr@{\hspace{5mm}}rrr@{\hspace{5mm}}rrr}
+\hline
+$p$ & $q$ & $r$ & $p$ & $q$ & $r$ & $p$ & $q$ & $r$ & $p$ & $q$ & $r$ \\
+\hline
+2  & 55488 &   1 & 61  & 1819 &  18 & 151 & 734 & 143 & 241 & 460 & 117 \\
+3  & 36992 &   1 & 67  & 1656 &  25 & 157 & 706 & 135 & 251 & 442 &  35 \\
+5  & 22195 &   2 & 71  & 1563 &   4 & 163 & 680 & 137 & 257 & 431 & 210 \\
+7  & 15853 &   6 & 73  & 1520 &  17 & 167 & 664 &  89 & 263 & 421 & 254 \\
+11 & 10088 &   9 & 79  & 1404 &  61 & 173 & 641 &  84 & 269 & 412 & 149 \\
+13 &  8536 &   9 & 83  & 1337 &   6 & 179 & 619 & 176 & 271 & 409 & 138 \\
+17 &  6528 &   1 & 89  & 1246 &  83 & 181 & 613 &  24 & 277 & 400 & 177 \\
+19 &  5840 &  17 & 97  & 1144 &   9 & 191 & 581 &   6 & 281 & 394 & 263 \\
+23 &  4825 &   2 & 101 & 1098 &  79 & 193 & 575 &   2 & 283 & 392 &  41 \\
+29 &  3826 &  23 & 103 & 1077 &  46 & 197 & 563 &  66 & 293 & 378 & 223 \\
+31 &  3579 &  28 & 107 & 1037 &  18 & 199 & 557 & 134 & 307 & 361 & 150 \\
+37 &  2999 &  14 & 109 & 1018 &  15 & 211 & 525 & 202 & 311 & 356 & 261 \\
+41 &  2706 &  31 & 113 &  982 &  11 & 223 & 497 & 146 & 313 & 354 & 175 \\
+43 &  2580 &  37 & 127 &  873 & 106 & 227 & 488 & 201 & 317 & 350 &  27 \\
+47 &  2361 &  10 & 131 &  847 &  20 & 229 & 484 & 141 & 331 & 335 &  92 \\
+53 &  2093 &  48 & 137 &  810 &   7 & 233 & 476 &  69 &     &     &     \\
+59 &  1880 &  57 & 139 &  798 &  55 & 239 & 464 &  81 &     &     &     \\
+   &       &     & 149 &  744 & 121 &     &     &     &     &     &     \\
+\hline
+\end{tabular}
+\end{center}
+
+En las $67$ entradas se satisface $0 < r < p$, luego ningún primo $p \le 333$ divide a $110977$. Esto contradice la existencia del divisor primo del Paso 1 y demuestra que $110977$ es primo. \hfill$\square$
+
+\section{Paso 3: Segunda demostración independiente (certificado de Lucas--Pratt)}
+Por el \textbf{Teorema de Lucas (1876)}, un entero $N > 1$ es primo si y solo si existe $g$ tal que $g^{N-1} \equiv 1 \pmod N$ y $g^{(N-1)/q} \not\equiv 1 \pmod N$ para todo divisor primo $q$ de $N - 1$. Para $N = 110977$, la factorización prima exacta de $N - 1$ es extraordinariamente suave:
+\[
+110977 - 1 = 110976 = 2^7 \cdot 3 \cdot 17^2 = 4 \cdot 27744.
+\]
+Sus únicos divisores primos son $q \in \{2, 3, 17\}$, con cocientes $110976/q \in \{55488, 36992, 6528\}$. Evaluando las potencias de la menor raíz primitiva $g = 5$ mediante la cadena de potencias certificada en SymPy y en el Motor 1 de Lean 4 ($5^8 \equiv 57694$, $5^{64} \equiv 83106$, $5^{128} \equiv 64618$, $5^{192} \equiv 77455$, $5^{384} \equiv 82359$, $5^{2176} \equiv 75973$, $5^{3264} \equiv 86688 \pmod{110977}$), se obtiene:
+
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\hline
+Divisor $q \mid 110976$ & Exponente $e = 110976/q$ & Residuo $5^e \bmod 110977$ & Condición de Lucas \\
+\hline
+--- & $110976$ &      $1$ & $5^{110976} \equiv 1 \pmod{110977}$ \\
+$2$  &  $55488$ & $110976$ & $110976 \equiv -1 \not\equiv 1 \pmod{110977}$ \\
+$3$  &  $36992$ &  $94390$ & $94390 \not\equiv 1 \pmod{110977}$ \\
+$17$ &   $6528$ &   $1789$ & $1789 \not\equiv 1 \pmod{110977}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Deducción.} Sea $k = \operatorname{ord}_{110977}(5)$. De $5^{110976} \equiv 1$ resulta $k \mid 110976$. Si $k < 110976$, existiría un divisor primo $q \in \{2, 3, 17\}$ de $110976/k$, implicando $5^{110976/q} \equiv 1 \pmod{110977}$, contradicción. Luego $k = 110976$. Como $k \mid \varphi(110977) \le 110976$, resulta $\varphi(110977) = 110976 = 110977 - 1$, probando nuevamente que $110977$ es primo (y que $g = 5$ es su menor raíz primitiva). \hfill$\square$
+
+\textbf{Por qué el Bloque 4 usa $110977$.} El paso de la progresión en el Código \#3 es $4080 = 2^4 \cdot 3 \cdot 5 \cdot 17$, y el semiperíodo proyectivo en $\mathcal{G}_{110977}$ es $27744 = 2^5 \cdot 3 \cdot 17^2$. Su máximo común divisor es $\gcd(4080, 27744) = 2^4 \cdot 3 \cdot 17 = 816$, comprimiendo toda la familia infinita $d = 4080 t + 2$ en únicamente $27744 / 816 = 34$ clases alcanzables módulo $27744$.
+
+\section{Paso 4: Cuerpo $\mathbb{F}_{110977}$, descomposición gaussiana e isomorfismo CRT}
+\textbf{Cuerpo $\mathbb{F}_{110977}$ e inverso de $2$.} Al ser $110977$ primo, todo residuo no nulo es invertible en $\mathbb{F}_{110977} = \mathbb{Z}/110977\mathbb{Z}$, que carece de divisores de cero. En particular, $2 \cdot 55489 - 110977 = 1$ certifica $2 \ne 0$ y $2^{-1} = 55489$.
+
+\textbf{Descomposición gaussiana y raíz explícita de $-1$.} Como $110977 = 4 \cdot 27744 + 1 \equiv 1 \pmod 4$, escinde en $\mathbb{Z}[i]$ como
+\[
+110977 = 96^2 + 319^2 = 9216 + 101761 = (96 + 319 i)(96 - 319 i).
+\]
+Además, el entero $\iota_0 = 35833$ satisface la identidad exacta
+\[
+35833^2 + 1 = 1\,284\,003\,890 = 11570 \cdot 110977 \equiv 0 \pmod{110977},
+\]
+por lo que $\iota_0^2 = -1$ en $\mathbb{F}_{110977}$.
+
+\textbf{Isomorfismo CRT del anillo gaussiano cociente $\mathcal{G}_{110977}$.} Definimos $\mathcal{G}_{110977} = \mathbb{F}_{110977} \times \mathbb{F}_{110977}$ con el producto $(u, v) \odot (U, V) = (u U - v V,\; u V + v U)$ y el homomorfismo
+\[
+\psi(u, v) := (u + 35833 v,\; u - 35833 v) \in \mathbb{F}_{110977} \times \mathbb{F}_{110977}.
+\]
+Usando $\iota_0^2 = -1$ se comprueba directamente que, para cualesquiera $u, v, U, V \in \mathbb{F}_{110977}$,
+\[
+\begin{aligned}
+(u U - v V) + \iota_0 (u V + v U) &= u U + \iota_0^2 v V + \iota_0 (u V + v U) = (u + \iota_0 v)(U + \iota_0 V), \\
+(u U - v V) - \iota_0 (u V + v U) &= u U + \iota_0^2 v V - \iota_0 (u V + v U) = (u - \iota_0 v)(U - \iota_0 V), \\
+u^2 + v^2 &= u^2 - \iota_0^2 v^2 = (u + \iota_0 v)(u - \iota_0 v).
+\end{aligned}
+\]
+Como $2 \iota_0 \ne 0$ en $\mathbb{F}_{110977}$, $\psi$ es invertible con inversa $(x, y) \mapsto (2^{-1}(x+y),\; (2\iota_0)^{-1}(x-y))$.
+
+\textbf{Norma y período de $h_{661,110977} = (28045, 15108)$.} En aritmética exacta se verifica:
+\[
+28045^2 + 15108^2 = 786\,522\,025 + 228\,251\,664 = 1\,014\,773\,689 = 9144 \cdot 110977 + 1 \equiv 1 \pmod{110977}.
+\]
+Además, por exponenciación binaria en $\mathcal{G}_{110977}$ (Motor 2 en Lean 4):
+\[
+h_{661,110977}^{13872} = (0, 1) = i, \qquad h_{661,110977}^{27744} = (0, 1)^2 = (-1, 0) = (110976, 0).
+\]
+
+\section{Paso 5: Reducción bilineal exacta, necesidad de hipótesis y círculo unitario}
+Sean $u, v, U, V \in \mathbb{F}_{110977}$ con $U \ne 0$ y $V \ne 0$, y definamos $D = v U + u V$, $D' = v U - u V$.
+\begin{itemize}
+  \item \textbf{($\Rightarrow$):} Si $D = D'$, entonces $0 = D - D' = 2 u V$; como $2 \ne 0$ y $V \ne 0$ en el cuerpo $\mathbb{F}_{110977}$, resulta $u = 0$. Si $D + D' = 0$, entonces $2 v U = 0$; como $2 \ne 0$ y $U \ne 0$, resulta $v = 0$.
+  \item \textbf{($\Leftarrow$):} Si $u = 0$, entonces $D = v U = D'$. Si $v = 0$, entonces $D + D' = u V - u V = 0$.
+\end{itemize}
+Además (Motor 3b en Lean 4):
+\begin{itemize}
+  \item \textbf{Identidades de norma cruzada:} $D^2 + (u U - v V)^2 = (D')^2 + (u U + v V)^2 = (u^2 + v^2)(U^2 + V^2)$.
+  \item \textbf{Necesidad de ambas hipótesis:} Con $(u,v,U,V) = (1,1,1,0)$ se tiene $U \ne 0$, $V = 0$, $D = D' = 1$ pero $u, v \ne 0$. Con $(u,v,U,V) = (1,1,0,1)$ se tiene $U = 0$, $V \ne 0$, $D + D' = 0$ pero $u, v \ne 0$.
+  \item \textbf{Rigidez del círculo unitario:} Si $u^2 + v^2 = 1$ en $\mathbb{F}_{110977}$, entonces $(u = 0 \lor v = 0) \iff (u, v) \in \{(1, 0), (-1, 0), (0, 1), (0, -1)\}$, pues $u = 0 \implies (v-1)(v+1)=0$ y $v = 0 \implies (u-1)(u+1)=0$.
+\end{itemize}
+
+\section{Paso 6: Las $34$ clases alcanzables del Bloque 4 y simetría $k \mapsto k + 17$}
+Como $816 \cdot 17 = 13872$ y $h_{661,110977}^{13872} = (0, 1)$, para todo $k \in \{0, \dots, 16\}$ se cumple
+\[
+(U_{k+17},\; V_{k+17}) = h_{661,110977}^{816 k + 2} \odot h_{661,110977}^{13872} = (U_k, V_k) \odot (0, 1) = (-V_k,\; U_k) \pmod{110977}.
+\]
+La tabla completa de las $34$ clases (certificada en SymPy y en el Motor 4 de Lean 4) confirma $U_k \ne 0$, $V_k \ne 0$ y $U_k^2 + V_k^2 \equiv 1 \pmod{110977}$ en las $34$ entradas:
+
+\begin{center}
+\scriptsize
+\begin{tabular}{rrrr@{\hspace{10mm}}rrrr}
+\hline
+$k$ & $d_k = 816k+2$ & $U_k$ & $V_k$ & $k+17$ & $d_{k+17}$ & $U_{k+17} = -V_k$ & $V_{k+17} = U_k$ \\
+\hline
+ 0 &     2 &  56051 &  98325 & 17 & 13874 &  12652 &  56051 \\
+ 1 &   818 &  97468 &  35078 & 18 & 14690 &  75899 &  97468 \\
+ 2 &  1634 &  84532 &  35449 & 19 & 15506 &  75528 &  84532 \\
+ 3 &  2450 &  27868 & 105679 & 20 & 16322 &   5298 &  27868 \\
+ 4 &  3266 &  83141 &  44010 & 21 & 17138 &  66967 &  83141 \\
+ 5 &  4082 &  40177 &  41265 & 22 & 17954 &  69712 &  40177 \\
+ 6 &  4898 &  93661 &  45883 & 23 & 18770 &  65094 &  93661 \\
+ 7 &  5714 &   2726 &   9615 & 24 & 19586 & 101362 &   2726 \\
+ 8 &  6530 & 107811 & 108469 & 25 & 20402 &   2508 & 107811 \\
+ 9 &  7346 &  50455 &  76890 & 26 & 21218 &  34087 &  50455 \\
+10 &  8162 &  78480 &  86906 & 27 & 22034 &  24071 &  78480 \\
+11 &  8978 &  79724 &  98514 & 28 & 22850 &  12463 &  79724 \\
+12 &  9794 &  87378 &  87424 & 29 & 23666 &  23553 &  87378 \\
+13 & 10610 &  76745 & 105485 & 30 & 24482 &   5492 &  76745 \\
+14 & 11426 &  59501 &  47312 & 31 & 25298 &  63665 &  59501 \\
+15 & 12242 &  33029 &  46775 & 32 & 26114 &  64202 &  33029 \\
+16 & 13058 &  94635 & 109797 & 33 & 26930 &   1180 &  94635 \\
+\hline
+\end{tabular}
+\end{center}
+
+En consecuencia, la reducción bilineal del Paso 5 aplica uniformemente a las $34$ clases alcanzables y a todo $(u, v) \in \mathbb{F}_{110977}^2$, cerrando el puente algebraico sobre las $34 \cdot 27744 = 943\,296$ parejas del Bloque 4.
+
+\section{Paso 7: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+El paquete incluye dos módulos Lean 4.36.0 + Mathlib compilados en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{EXIT\_CODE=0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide}):
+\begin{itemize}
+  \item \path{Teorema401Primalidad110977.lean}: extracto puro del Teorema \#401 (\texttt{prime\_110977 : Nat.Prime 110977}).
+  \item \path{Teorema401Primalidad110977Verificado.lean}: importa \texttt{prime\_110977}, construye \texttt{Fact (Nat.Prime 110977)} y certifica los cuatro motores y el Teorema Maestro:
+  \begin{enumerate}
+    \item \path{certificado_lucas_pratt_y_criba_110977} (Motor 1: criba de $67$ primos y Lucas--Pratt con $g = 5$);
+    \item \path{descomposicion_gaussiana_y_anillo_cociente_110977} (Motor 2: $96^2+319^2$, $\iota_0 = 35833$, $2^{-1} = 55489$, isomorfismo CRT, norma y períodos de $h_{661,110977}$);
+    \item \path{reduccion_mod_110977} y \path{necesidad_hipotesis_y_unidad_110977} (Motor 3: equivalencia bilineal, normas cruzadas, contraejemplos y círculo unitario);
+    \item \path{aplicacion_treinta_y_cuatro_clases_bloque4_110977} (Motor 4: las $34$ clases $d_k = 816k+2$, simetría $k \mapsto k+17$ y $943\,296$ parejas);
+    \item \path{teorema_401_maestro_primalidad_y_reduccion_110977} (Teorema Maestro unificado).
+  \end{enumerate}
+\end{itemize}
+Todas las declaraciones dependen exclusivamente de los axiomas estándar \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\textbf{Alcance honesto.} Este paquete certifica incondicionalmente la primalidad de $110977$, su estructura gaussiana y la reducción bilineal exacta sobre las $34$ clases del Bloque 4; tanto el cierre global del Nivel 3 ($N_3$) como el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$) permanecen abiertos.
+
+\end{document}
