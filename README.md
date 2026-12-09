@@ -1,4 +1,4 @@
-# Logro Matemático #06 — Teorema #401 de MILO (`prime_110977`)
+# Teorema #401 de MILO (`prime_110977`)
 
 ## Español
 
